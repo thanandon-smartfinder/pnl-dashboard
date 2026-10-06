@@ -342,11 +342,11 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <h3 id="catChart1Title">Revenue Contribution by Product Line</h3>
+          <h3 id="catChart1Title">Revenue Contribution by Product Line — TY vs LY</h3>
           <div class="desc" id="catChart1Desc">Jan–Aug 2026 (% Share)</div>
         </div>
       </div>
-      <div class="chart-wrap" style="height:280px;">
+      <div class="chart-wrap" style="height:400px;">
         <canvas id="catChart1" width="888" height="350" style="display: block; box-sizing: border-box; height: 280px; width: 711px;"></canvas>
       </div>
     </div>
@@ -354,11 +354,11 @@
     <div class="card">
       <div class="card-head">
         <div>
-          <h3 id="catChart2Title">Expense Drivers &amp; Structure</h3>
+          <h3 id="catChart2Title">Expense Drivers &amp; Structure — TY vs LY</h3>
           <div class="desc" id="catChart2Desc">Jan–Aug 2026 (% Share)</div>
         </div>
       </div>
-      <div class="chart-wrap" style="height:280px;">
+      <div class="chart-wrap" style="height:400px;">
         <canvas id="catChart2" width="642" height="350" style="display: block; box-sizing: border-box; height: 280px; width: 513px;"></canvas>
       </div>
     </div>
@@ -616,7 +616,8 @@ function parseWorkbookToDashboard(workbook){
     xDep: get('Depreciation'),
     xLic: get('Licenses and goodwills'),
     xPAX: get('PAX Machine'),
-    xHW: get('Hardware & Equipment')
+    xHW: get('Hardware & Equipment'),
+    xOut: get('Outsource Contract-CS', {optional:true})
   };
   if (missing.length) throw new Error('Rows not found in sheet "' + sheetName + '":\n- ' + missing.join('\n- '));
 
@@ -644,6 +645,7 @@ function parseWorkbookToDashboard(workbook){
   _setArr(expSalaryCSOps, cut(d.xCS)); _setArr(expSalaryMgmtBD, cut(d.xMgmt)); _setArr(expSalarySalesMkt, cut(d.xSales));
   _setArr(expSalaryRnD, cut(d.xRnD)); _setArr(expCloudAzureInfra, cut(d.xAzure)); _setArr(expSalaryFinanceAdmin, cut(d.xFin));
   _setArr(expDepreciation, cut(d.xDep)); _setArr(expLicensesCOGS, cut(d.xLic));
+  _setArr(expOutsourceCS, cut(d.xOut));
   _setArr(expHardwarePAXCost, cut(d.xPAX).map((v, i) => v + d.xHW[i]));
 
   state.from = 0; state.to = months.length - 1;
@@ -653,32 +655,41 @@ function parseWorkbookToDashboard(workbook){
 }
 // =================== END EXCEL → DASHBOARD PARSER ===================
 
+
+// ===== LAST YEAR (LY) 2025 breakdown — from '2025-Smart Finder Actual P&L 2025 Update 05 Feb 26', sheet 'Actual 2025' (Jan–Dec) =====
+// Mapped to the 2026 categories (like-for-like). See notes: CS salary 2025 includes outsource CS (5002-14);
+// Licenses & COGS LY = 'Depreciation Software License' (amortisation of licences, same accounts as 2026 'Licenses and goodwills').
+const LY = {"lyRevAnnualMaint": [2591451.91, 2002457.29, 1720727.58, 1370949.38, 1169116.6, 1512955.66, 1837056.33, 2203981.09, 1791314.21, 1847245.74, 1343819.84, 2221902.05], "lyRevLicenses": [583000.0, 2240506.05, 1872379.44, 3197442.31, 2001810.0, 633737.85, 2286524.61, 1978379.91, 3478462.13, 2794321.65, 2567055.0, 1904327.4], "lyRevServicesFee": [7000.0, 1787070.0, 325600.0, 181090.47, 38640.0, 338738.32, 590600.0, 499238.32, 592911.68, 644100.47, 513200.0, 723717.8], "lyRevCloudServices": [392583.78, 213700.0, 238200.0, 294700.0, 280950.0, 269050.0, 267850.0, 307950.0, 320200.0, 366700.0, 397450.0, 390450.0], "lyRevPAXMachine": [521529.6, 108400.0, 102550.0, 352665.19, 51050.0, 494200.0, 263425.0, 83700.0, 691712.5, 233950.0, 290500.0, 168450.0], "lyRevSaaSSub": [30000.0, 40540.0, 139240.0, 48518.0, 53888.0, 183928.0, 135710.56, 212523.64, 124773.63, 208216.13, 164676.13, 181101.63], "lyRevHardwareEquip": [149100.0, 171850.0, 295700.0, 107474.81, 64000.0, 121050.0, 475120.26, 181700.0, 254750.0, 145200.0, 193585.0, 659258.0], "lyRev3rdPartyOthers": [182176.53, 271277.91, 1014534.7, 187197.34, 582615.0, 164718.02, 662016.05, 939468.72, 214759.37, 331447.49, 271275.99, 373594.81], "lyExpSalaryCSOps": [964614.34, 998671.67, 969046.67, 969880.0, 969880.0, 976114.18, 981296.67, 991880.0, 991442.48, 991075.01, 1004413.33, 969546.67], "lyExpSalaryMgmtBD": [700000.0, 700000.0, 700000.0, 700000.0, 700000.0, 700000.0, 700000.0, 700000.0, 700000.0, 700000.0, 700000.0, 700000.0], "lyExpSalarySalesMkt": [580888.0, 649982.0, 623315.33, 549982.0, 549982.0, 503860.0, 549915.5, 620740.0, 687906.67, 655740.0, 585740.0, 584206.67], "lyExpSalaryRnD": [771350.0, 719513.0, 719513.0, 719513.0, 553702.33, 565369.0, 565369.0, 565369.0, 570369.0, 570369.0, 570369.0, 553835.67], "lyExpCloudAzureInfra": [0.0, 196772.68, 176339.58, 212643.25, 208465.25, 221631.28, 223074.64, 238257.32, 188774.13, 196742.97, 207228.66, 428615.98], "lyExpSalaryFinanceAdmin": [205048.0, 253380.0, 253380.0, 253380.0, 253380.0, 253380.0, 253380.0, 253380.0, 253380.0, 253380.0, 253380.0, 242078.67], "lyExpDepreciation": [174362.41, 158763.66, 175763.42, 169398.37, 175354.65, 169270.75, 173329.52, 173329.57, 156126.74, 141750.9, 134010.13, 132686.55], "lyExpLicensesCOGS": [116677.42, 105805.51, 117141.81, 113363.03, 117141.8, 113363.05, 117141.81, 117141.81, 113363.06, 117141.8, 113363.04, 117141.8], "lyExpHardwarePAXCost": [216106.59, 160377.84, 352356.87, 277734.32, 60416.33, 306258.63, 414202.48, 119571.16, 388680.07, 224092.6, 244543.6, 309887.99], "lyCostSelling": [239616.53, 134622.9, 332628.12, 459130.12, 144954.68, 319525.88, 411235.14, 112348.54, 209218.02, 517807.27, 118214.76, 694182.08]};
+const expOutsourceCS = [52000, 49479, 50167, 51000, 51000, 51000, 51000, 51000, 50675];
+
 // Dynamic breakdown builders — recompute totals for whichever period range is selected (state.from..state.to)
+function _bd(label, ty, ly){ return { label, val: sum(sliceArr(ty)), ly: sum(sliceArr(ly)) }; }
+const _add = (x, y) => x.map((v, i) => v + (Number(y[i]) || 0));
 function getRevProductBreakdown() {
   return [
-    { label: 'Annual Maintenance', val: sum(sliceArr(revAnnualMaint)) },
-    { label: 'Licenses Revenue', val: sum(sliceArr(revLicenses)) },
-    { label: 'Services Fee (Imp/CS/Dev)', val: sum(sliceArr(revServicesFee)) },
-    { label: 'Cloud Services (Azure)', val: sum(sliceArr(revCloudServices)) },
-    { label: 'PAX Machine Revenue', val: sum(sliceArr(revPAXMachine)) },
-    { label: 'SaaS Subscription Fee', val: sum(sliceArr(revSaaSSub)) },
-    { label: 'Hardware & Equipment', val: sum(sliceArr(revHardwareEquip)) },
-    { label: '3rd Party & Others', val: sum(sliceArr(rev3rdPartyOthers)) }
+    _bd('Annual Maintenance', revAnnualMaint, LY.lyRevAnnualMaint),
+    _bd('Licenses Revenue', revLicenses, LY.lyRevLicenses),
+    _bd('Services Fee (Imp/CS/Dev)', revServicesFee, LY.lyRevServicesFee),
+    _bd('Cloud Services (Azure)', revCloudServices, LY.lyRevCloudServices),
+    _bd('PAX Machine Revenue', revPAXMachine, LY.lyRevPAXMachine),
+    _bd('SaaS Subscription Fee', revSaaSSub, LY.lyRevSaaSSub),
+    _bd('Hardware & Equipment', revHardwareEquip, LY.lyRevHardwareEquip),
+    _bd('3rd Party & Others', rev3rdPartyOthers, LY.lyRev3rdPartyOthers)
   ];
 }
 
 function getOpExpCategoryBreakdown() {
   return [
-    { label: 'Salary - CS & Operations', val: sum(sliceArr(expSalaryCSOps)) },
-    { label: 'Salary - Management & BD', val: sum(sliceArr(expSalaryMgmtBD)) },
-    { label: 'Salary - Sales & Marketing', val: sum(sliceArr(expSalarySalesMkt)) },
-    { label: 'Salary - R&D / Dev', val: sum(sliceArr(expSalaryRnD)) },
-    { label: 'Cloud Azure Infrastructure', val: sum(sliceArr(expCloudAzureInfra)) },
-    { label: 'Salary - Finance & Admin', val: sum(sliceArr(expSalaryFinanceAdmin)) },
-    { label: 'Depreciation & Amortization', val: sum(sliceArr(expDepreciation)) },
-    { label: 'Licenses & COGS Cost', val: sum(sliceArr(expLicensesCOGS)) },
-    { label: 'Hardware & PAX Cost', val: sum(sliceArr(expHardwarePAXCost)) },
-    { label: 'Selling & Event Expenses', val: sum(sliceArr(costSelling)) }
+    _bd('Salary - CS & Ops (incl. Outsource)', _add(expSalaryCSOps, expOutsourceCS), LY.lyExpSalaryCSOps),
+    _bd('Salary - Management & BD', expSalaryMgmtBD, LY.lyExpSalaryMgmtBD),
+    _bd('Salary - Sales & Marketing', expSalarySalesMkt, LY.lyExpSalarySalesMkt),
+    _bd('Salary - R&D / Dev', expSalaryRnD, LY.lyExpSalaryRnD),
+    _bd('Cloud Azure Infrastructure', expCloudAzureInfra, LY.lyExpCloudAzureInfra),
+    _bd('Salary - Finance & Admin', expSalaryFinanceAdmin, LY.lyExpSalaryFinanceAdmin),
+    _bd('Depreciation & Amortization', expDepreciation, LY.lyExpDepreciation),
+    _bd('Licenses & COGS Cost', expLicensesCOGS, LY.lyExpLicensesCOGS),
+    _bd('Hardware & PAX Cost', expHardwarePAXCost, LY.lyExpHardwarePAXCost),
+    _bd('Selling & Event Expenses', costSelling, LY.lyCostSelling)
   ];
 }
 
@@ -756,37 +767,89 @@ const subChart = new Chart(document.getElementById('subChart'), {
   }
 });
 
+// Draws "▲ +x.x%" (TY vs LY) to the right of each category pair
+const yoyLabelPlugin = {
+  id: 'yoyLabels',
+  afterDatasetsDraw(chart, args, opts) {
+    const ty = chart.data.datasets[0].data, ly = chart.data.datasets[1] ? chart.data.datasets[1].data : [];
+    const m0 = chart.getDatasetMeta(0), m1 = chart.getDatasetMeta(1);
+    if (!m0 || !m1 || m1.hidden || m0.hidden) return;
+    const c = chart.ctx; c.save();
+    c.font = "700 10px 'Montserrat', 'Kanit', sans-serif"; c.textBaseline = 'middle';
+    ty.forEach((v, i) => {
+      const b0 = m0.data[i], b1 = m1.data[i]; if (!b0 || !b1) return;
+      const base = ly[i];
+      let txt, col;
+      if (!base) { txt = 'New'; col = '#6E6579'; }
+      else {
+        const pct = (v - base) / Math.abs(base) * 100;
+        const up = pct >= 0, good = opts.invert ? !up : up;
+        txt = (up ? '▲ +' : '▼ ') + pct.toFixed(1) + '%';
+        col = Math.abs(pct) < 0.05 ? '#6E6579' : (good ? '#1E7B4F' : '#C0392B');
+      }
+      c.fillStyle = col;
+      c.fillText(txt, Math.max(b0.x, b1.x, chart.scales.x.getPixelForValue(0)) + 6, (b0.y + b1.y) / 2);
+    });
+    c.restore();
+  }
+};
+function catChartOptions(invert) {
+  return {
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    layout:{ padding:{ left:6, right:8 } },
+    plugins:{
+      legend:{ display:true, position:'top', align:'end', labels:{ usePointStyle:true, boxWidth:8, font:{ size:10, weight:600 } } },
+      yoyLabels:{ invert },
+      tooltip:{ callbacks:{
+        label: ctx => {
+          const ds = ctx.chart.data.datasets[ctx.datasetIndex];
+          const total = ds.data.reduce((a,b)=>a+b,0);
+          return `${ds.label}: ${fmtTHB(ctx.parsed.x)} (${(total?(ctx.parsed.x/total*100):0).toFixed(1)}% share)`;
+        },
+        footer: items => {
+          if (!items.length) return '';
+          const i = items[0].dataIndex, d = items[0].chart.data.datasets;
+          const ty = d[0].data[i], ly = d[1].data[i];
+          if (!ly) return 'LY: no amount';
+          const diff = ty - ly;
+          return `Change vs LY: ${fmtTHBsigned(diff)} (${(diff/Math.abs(ly)*100).toFixed(1)}%)`;
+        }
+      } }
+    },
+    scales:{
+      x:{ grid, grace:'18%', ticks:{ callback:v=>'฿'+(v/1e6).toFixed(1)+'M', font:{size:10} } },
+      y:{ grid:{ display:false }, ticks:{ font:{size:10,weight:600}, color: INK } }
+    }
+  };
+}
 const catChart1 = new Chart(document.getElementById('catChart1'), {
   type:'bar',
-  data:{ labels: [], datasets:[{ data: [], backgroundColor: ctx => {
-    const g = ctx.chart.ctx.createLinearGradient(0,0,ctx.chart.width,0);
-    g.addColorStop(0, PURPLE_2025); g.addColorStop(1, PURPLE); return g;
-  }, borderRadius:4, barPercentage:0.68 }] },
-  options:{
-    indexAxis:'y', responsive:true, maintainAspectRatio:false,
-    plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label: ctx => {
-      const total = ctx.chart.data.datasets[0].data.reduce((a,b)=>a+b,0);
-      return `${fmtTHB(ctx.parsed.x)} (${(total?(ctx.parsed.x/total*100):0).toFixed(1)}%)`;
-    } } } },
-    scales:{ x:{ grid, ticks:{ callback:v=>'฿'+(v/1e6).toFixed(1)+'M', font:{size:10} } }, y:{ grid:{ display:false }, ticks:{ font:{size:10,weight:600}, color: INK } } }
-  }
+  data:{ labels: [], datasets:[
+    { label:'TY 2026', data: [], backgroundColor: PURPLE, borderRadius:4, barPercentage:0.82, categoryPercentage:0.78 },
+    { label:'LY 2025', data: [], backgroundColor: '#B7A6C9', borderRadius:4, barPercentage:0.82, categoryPercentage:0.78 }
+  ] },
+  options: catChartOptions(false),
+  plugins: [yoyLabelPlugin]
 });
 
 const catChart2 = new Chart(document.getElementById('catChart2'), {
   type:'bar',
-  data:{ labels: [], datasets:[{ data: [], backgroundColor: ctx => {
-    const g = ctx.chart.ctx.createLinearGradient(0,0,ctx.chart.width,0);
-    g.addColorStop(0, MAROON); g.addColorStop(1, RED); return g;
-  }, borderRadius:4, barPercentage:0.68 }] },
-  options:{
-    indexAxis:'y', responsive:true, maintainAspectRatio:false,
-    plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label: ctx => {
-      const total = ctx.chart.data.datasets[0].data.reduce((a,b)=>a+b,0);
-      return `${fmtTHB(ctx.parsed.x)} (${(total?(ctx.parsed.x/total*100):0).toFixed(1)}%)`;
-    } } } },
-    scales:{ x:{ grid, ticks:{ callback:v=>'฿'+(v/1e6).toFixed(1)+'M', font:{size:10} } }, y:{ grid:{ display:false }, ticks:{ font:{size:10,weight:600}, color: INK } } }
-  }
+  data:{ labels: [], datasets:[
+    { label:'TY 2026', data: [], backgroundColor: RED, borderRadius:4, barPercentage:0.82, categoryPercentage:0.78 },
+    { label:'LY 2025', data: [], backgroundColor: '#D9A6A4', borderRadius:4, barPercentage:0.82, categoryPercentage:0.78 }
+  ] },
+  options: catChartOptions(true),
+  plugins: [yoyLabelPlugin]
 });
+
+function setCatData(chart, breakdown) {
+  chart.data.datasets[0].data = breakdown.map(x => x.val);
+  chart.data.datasets[1].data = breakdown.map(x => x.ly);
+}
+// Re-measure axis labels once web fonts have loaded (fixes cut-off labels such as "ervices Fee")
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => { [catChart1, catChart2].forEach(ch => ch.update()); });
+}
 
 const tbody = document.querySelector('#detailTable tbody');
 const theadRow = document.getElementById('detailHeadRow');
@@ -868,14 +931,14 @@ function renderPage(pageNumber) {
 
     const revBreakdown = getRevProductBreakdown();
     const expBreakdown = getOpExpCategoryBreakdown();
-    document.getElementById('catChart1Desc').textContent = `${rangeLabel} (% Share)`;
-    document.getElementById('catChart2Desc').textContent = `${rangeLabel} (% Share)`;
+    document.getElementById('catChart1Desc').textContent = `TY ${rangeLabel} vs LY ${rangeLabel.replace('2026','2025')} — % = growth vs LY`;
+    document.getElementById('catChart2Desc').textContent = `TY ${rangeLabel} vs LY ${rangeLabel.replace('2026','2025')} — ▲ red = cost up vs LY`;
     catChart1.data.labels = revBreakdown.map(x=>x.label);
-    catChart1.data.datasets[0].data = revBreakdown.map(x=>x.val);
+    setCatData(catChart1, revBreakdown);
     catChart1.update();
 
     catChart2.data.labels = expBreakdown.map(x=>x.label);
-    catChart2.data.datasets[0].data = expBreakdown.map(x=>x.val);
+    setCatData(catChart2, expBreakdown);
     catChart2.update();
 
     // Table P&L ALL
@@ -1004,14 +1067,14 @@ function renderPage(pageNumber) {
 
     const revBreakdown = getRevProductBreakdown();
     const expBreakdown = getOpExpCategoryBreakdown();
-    document.getElementById('catChart1Desc').textContent = `${rangeLabel} (% Share)`;
-    document.getElementById('catChart2Desc').textContent = `${rangeLabel} (% Share)`;
+    document.getElementById('catChart1Desc').textContent = `TY ${rangeLabel} vs LY ${rangeLabel.replace('2026','2025')} — % = growth vs LY`;
+    document.getElementById('catChart2Desc').textContent = `TY ${rangeLabel} vs LY ${rangeLabel.replace('2026','2025')} — ▲ red = cost up vs LY`;
     catChart1.data.labels = revBreakdown.map(x=>x.label);
-    catChart1.data.datasets[0].data = revBreakdown.map(x=>x.val);
+    setCatData(catChart1, revBreakdown);
     catChart1.update();
 
     catChart2.data.labels = expBreakdown.map(x=>x.label);
-    catChart2.data.datasets[0].data = expBreakdown.map(x=>x.val);
+    setCatData(catChart2, expBreakdown);
     catChart2.update();
 
     // Table Compare Years
@@ -1133,14 +1196,14 @@ function renderPage(pageNumber) {
 
     const revBreakdown = getRevProductBreakdown();
     const expBreakdown = getOpExpCategoryBreakdown();
-    document.getElementById('catChart1Desc').textContent = `${rangeLabel} (% Share)`;
-    document.getElementById('catChart2Desc').textContent = `${rangeLabel} (% Share)`;
+    document.getElementById('catChart1Desc').textContent = `TY ${rangeLabel} vs LY ${rangeLabel.replace('2026','2025')} — % = growth vs LY`;
+    document.getElementById('catChart2Desc').textContent = `TY ${rangeLabel} vs LY ${rangeLabel.replace('2026','2025')} — ▲ red = cost up vs LY`;
     catChart1.data.labels = revBreakdown.map(x=>x.label);
-    catChart1.data.datasets[0].data = revBreakdown.map(x=>x.val);
+    setCatData(catChart1, revBreakdown);
     catChart1.update();
 
     catChart2.data.labels = expBreakdown.map(x=>x.label);
-    catChart2.data.datasets[0].data = expBreakdown.map(x=>x.val);
+    setCatData(catChart2, expBreakdown);
     catChart2.update();
 
     // Table Cash Flow
@@ -1254,14 +1317,14 @@ function renderPage(pageNumber) {
 
     const revBreakdown = getRevProductBreakdown();
     const expBreakdown = getOpExpCategoryBreakdown();
-    document.getElementById('catChart1Desc').textContent = `${rangeLabel} (% Share)`;
-    document.getElementById('catChart2Desc').textContent = `${rangeLabel} (% Share)`;
+    document.getElementById('catChart1Desc').textContent = `TY ${rangeLabel} vs LY ${rangeLabel.replace('2026','2025')} — % = growth vs LY`;
+    document.getElementById('catChart2Desc').textContent = `TY ${rangeLabel} vs LY ${rangeLabel.replace('2026','2025')} — ▲ red = cost up vs LY`;
     catChart1.data.labels = revBreakdown.map(x=>x.label);
-    catChart1.data.datasets[0].data = revBreakdown.map(x=>x.val);
+    setCatData(catChart1, revBreakdown);
     catChart1.update();
 
     catChart2.data.labels = expBreakdown.map(x=>x.label);
-    catChart2.data.datasets[0].data = expBreakdown.map(x=>x.val);
+    setCatData(catChart2, expBreakdown);
     catChart2.update();
 
     // Table Compare P&L vs CASH FLOW
